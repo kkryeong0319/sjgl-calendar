@@ -36,6 +36,48 @@ header{
 .logo-sub{font-size:.68rem;color:var(--muted);-webkit-text-fill-color:var(--muted);
   font-family:'Noto Sans KR',sans-serif;margin-left:6px;font-weight:400;}
 .header-shortcuts{display:flex;align-items:center;gap:8px;flex:1;justify-content:center;flex-wrap:wrap;}
+/* ── 반 선택 칩 ── */
+.class-chip{padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:600;border:1.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Pretendard',sans-serif;}
+.class-chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.class-chip:not(.active):hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── 시간표 슬라이드 패널 ── */
+.tt-slide-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);z-index:200;}
+.tt-slide-overlay.open{display:block;}
+.tt-slide-panel{position:fixed;top:0;right:-100%;width:min(700px,100vw);height:100vh;background:var(--surface);border-left:1px solid var(--border);z-index:201;transition:right .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow:hidden;}
+.tt-slide-panel.open{right:0;}
+.tt-slide-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.tt-slide-header h2{font-size:.95rem;font-weight:700;flex:1;}
+.tt-close-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:5px 12px;color:var(--text);cursor:pointer;font-size:.76rem;font-family:'Pretendard',sans-serif;}
+.tt-close-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+.tt-slide-body{flex:1;overflow-y:auto;padding:14px 18px;}
+.slide-class-tabs{display:flex;gap:3px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:12px;width:fit-content;}
+.slide-class-tab{padding:4px 11px;border-radius:7px;border:none;background:none;color:var(--muted);font-family:'Pretendard',sans-serif;font-size:.72rem;cursor:pointer;transition:all .2s;font-weight:500;}
+.slide-class-tab.active{background:var(--accent);color:#fff;}
+.slide-week-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.slide-week-nav h3{font-size:.84rem;font-weight:700;flex:1;}
+.slide-nav-btn{background:var(--card);border:1px solid var(--border);color:var(--text);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.slide-nav-btn:hover{background:var(--accent);border-color:var(--accent);}
+.slide-today-btn{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:var(--text);font-family:'Pretendard',sans-serif;font-size:.68rem;cursor:pointer;}
+.slide-tt-wrap{overflow-x:auto;}
+.slide-tt-grid{display:grid;grid-template-columns:38px repeat(5,1fr);gap:2px;min-width:480px;}
+.slide-tt-head{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:5px 2px;text-align:center;font-size:.64rem;font-weight:700;}
+.slide-tt-head.today-col{border-color:var(--accent);color:var(--accent);}
+.slide-tt-head-date{font-size:.55rem;color:var(--muted);margin-top:1px;}
+.slide-period-label{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.56rem;color:var(--muted);font-weight:600;}
+.slide-period-time{font-size:.46rem;color:var(--border);}
+.slide-tt-cell{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:4px 3px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.slide-tt-cell.today-col{background:var(--accent)08;border-color:var(--accent)30;}
+.slide-cell-sub{font-size:.62rem;font-weight:700;line-height:1.3;}
+.slide-cell-teacher{font-size:.5rem;color:var(--muted);margin-top:1px;}
+.slide-cell-empty{font-size:.5rem;color:var(--border);}
+
+/* ── 수행평가 / 학사일정 탭 분리 ── */
+.events-tabs{display:flex;gap:2px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:8px;}
+.events-tab{padding:5px 12px;border-radius:8px;border:none;background:none;color:var(--muted);font-family:'Pretendard',sans-serif;font-size:.72rem;cursor:pointer;transition:all .2s;font-weight:500;}
+.events-tab.active{background:var(--accent);color:#fff;}
+
+/* ── 바로가기 ── */
 .shortcut{
   display:inline-flex;align-items:center;gap:5px;
   padding:5px 12px;border-radius:20px;font-size:.73rem;font-weight:500;
@@ -410,7 +452,28 @@ header{
 
     <!-- 과목 선택 -->
     <div class="subject-section">
-      <div class="sec-label">📚 내 과목 선택</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="sec-label" style="margin-bottom:0">📚 내 과목 · 반 선택</div>
+        <button onclick="openTimetable()" style="background:var(--accent);border:none;border-radius:8px;
+          padding:5px 12px;color:#fff;font-family:'Pretendard',sans-serif;font-size:.72rem;
+          font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;">
+          🕐 시간표
+        </button>
+      </div>
+
+      <!-- 반 선택 -->
+      <div class="subject-group">
+        <div class="subject-group-label">🏫 내 반</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="class-chip" id="cls0" onclick="setClass(0)">미선택</button>
+          <button class="class-chip" id="cls1" onclick="setClass(1)">1반</button>
+          <button class="class-chip" id="cls2" onclick="setClass(2)">2반</button>
+          <button class="class-chip" id="cls3" onclick="setClass(3)">3반</button>
+          <button class="class-chip" id="cls4" onclick="setClass(4)">4반</button>
+          <button class="class-chip" id="cls5" onclick="setClass(5)">5반</button>
+        </div>
+      </div>
+
       <div class="subject-group">
         <div class="subject-group-label">📌 필수 과목</div>
         <div class="subject-chips" id="fixedChips"></div>
@@ -422,6 +485,10 @@ header{
       <div class="subject-group">
         <div class="subject-group-label">🔬 사회탐구 <span style="color:var(--accent);font-style:normal">택 1</span></div>
         <div class="subject-chips" id="socialChips"></div>
+      </div>
+      <div class="subject-group">
+        <div class="subject-group-label">🧪 과학 <span style="color:var(--accent);font-style:normal">택 1</span></div>
+        <div class="subject-chips" id="scienceChips"></div>
       </div>
     </div>
 
@@ -465,7 +532,12 @@ header{
     <!-- 이벤트 목록 -->
     <div class="events-section side-tab-panel" id="panelList">
       <div class="ev-head">
-        <span class="ev-label">📌 등록된 일정</span>
+        <div class="events-tabs">
+          <button class="events-tab active" id="tabSuhaeng" onclick="setEvTab('suhaeng')">📋 수행평가</button>
+          <button class="events-tab" id="tabSchool" onclick="setEvTab('school')">🏫 학사일정</button>
+        </div>
+        <button class="del-all" onclick="clearAll()">전체 삭제</button>
+      </div>
         <button class="del-all" onclick="clearAll()">전체 삭제</button>
       </div>
       <div id="eventsList"></div>
@@ -476,6 +548,33 @@ header{
 </div>
 
 <!-- 날짜 클릭 보기 모달 -->
+<!-- 시간표 슬라이드 패널 -->
+<div class="tt-slide-overlay" id="ttOverlay" onclick="closeTimetable()"></div>
+<div class="tt-slide-panel" id="ttPanel">
+  <div class="tt-slide-header">
+    <h2>🕐 시간표</h2>
+    <div class="slide-class-tabs" id="slideClassTabs">
+      <button class="slide-class-tab" onclick="setSlideClass(1)">1반</button>
+      <button class="slide-class-tab" onclick="setSlideClass(2)">2반</button>
+      <button class="slide-class-tab" onclick="setSlideClass(3)">3반</button>
+      <button class="slide-class-tab" onclick="setSlideClass(4)">4반</button>
+      <button class="slide-class-tab" onclick="setSlideClass(5)">5반</button>
+    </div>
+    <button class="tt-close-btn" onclick="closeTimetable()">✕ 닫기</button>
+  </div>
+  <div class="tt-slide-body">
+    <div class="slide-week-nav">
+      <button class="slide-nav-btn" onclick="slideWeekMove(-1)">&#8249;</button>
+      <h3 id="slideWeekTitle"></h3>
+      <button class="slide-nav-btn" onclick="slideWeekMove(1)">&#8250;</button>
+      <button class="slide-today-btn" onclick="slideGoToday()">오늘</button>
+    </div>
+    <div class="slide-tt-wrap">
+      <div class="slide-tt-grid" id="slideTTGrid"></div>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="modal-title" id="modalTitle"></div>
@@ -586,7 +685,8 @@ const FIXED_SUBJECTS = [
   '문학','대수','생명과학','한국사회의이해','CRW','심화영어Ⅰ','데이터과학','사회탐구방법'
 ];
 const LANG_GROUP   = ['일본어','중국어','스페인어'];
-const SOCIAL_GROUP = ['경제학개론탐구','공간정보와공간분석','사회학탐구'];
+const SOCIAL_GROUP = ['경제학개론탐구','공간정보와공간분석','사회학탐구','사회사상사와비판적사고','세계역사와문화'];
+const SCIENCE_GROUP = ['지구과학','화학'];
 
 // 과목별 선생님 정보
 const TEACHERS = {
@@ -597,10 +697,11 @@ const TEACHERS = {
   '경제학개론탐구':'희수T','공간정보와공간분석':'문정T','사회학탐구':'용현T'
 };
 
+let selectedClass = parseInt(localStorage.getItem('sjgl_class') || '0'); // 0=미선택
 let selectedSubjects = JSON.parse(localStorage.getItem('sh_subjects') || 'null');
 if (!selectedSubjects) {
   // 기본값: 필수 전체 + 택1 첫 번째
-  selectedSubjects = [...FIXED_SUBJECTS, LANG_GROUP[0], SOCIAL_GROUP[0]];
+  selectedSubjects = [...FIXED_SUBJECTS, LANG_GROUP[0], SOCIAL_GROUP[0], SCIENCE_GROUP[0]];
 }
 
 function saveSubjects() {
@@ -630,8 +731,14 @@ function renderSubjectChips() {
       + ' onclick="pickOne(\'lang\',\''+s+'\')">' + s + '</div>';
   }).join('');
 
-  // 사회탐구 택1
-  document.getElementById('socialChips').innerHTML = SOCIAL_GROUP.map(s => {
+  // 과학 택1
+  document.getElementById('scienceChips').innerHTML = SCIENCE_GROUP.map(s => {
+    const on = selectedSubjects.includes(s);
+    const c = subColor(s);
+    return '<div class="subj-chip pick-group' + (on?' on':'') + '"'
+      + ' style="' + (on ? 'background:'+c+';color:#fff;border-color:'+c : '') + '"'
+      + ' onclick="pickOne(\'science\',\''+s+'\')">' + s + '</div>';
+  }).join('');
     const on = selectedSubjects.includes(s);
     const c = subColor(s);
     return '<div class="subj-chip pick-group' + (on?' on':'') + '"'
@@ -641,8 +748,7 @@ function renderSubjectChips() {
 }
 
 function pickOne(group, subject) {
-  const grp = group === 'lang' ? LANG_GROUP : SOCIAL_GROUP;
-  // 이미 선택된 것 제거, 새 것 추가
+  const grp = group === 'lang' ? LANG_GROUP : group === 'science' ? SCIENCE_GROUP : SOCIAL_GROUP;
   selectedSubjects = selectedSubjects.filter(s => !grp.includes(s));
   selectedSubjects.push(subject);
   saveSubjects();
@@ -653,7 +759,7 @@ function pickOne(group, subject) {
 
 function getActiveSubjects() {
   return [...FIXED_SUBJECTS, ...selectedSubjects.filter(s =>
-    LANG_GROUP.includes(s) || SOCIAL_GROUP.includes(s)
+    LANG_GROUP.includes(s) || SOCIAL_GROUP.includes(s) || SCIENCE_GROUP.includes(s)
   )];
 }
 
@@ -734,6 +840,148 @@ function pad(n) { return String(n).padStart(2,'0'); }
 
 const TYPE_LABELS = {exam:'수행평가/시험',hw:'과제',report:'보고서',present:'발표',upload:'업로드/제출',holiday:'휴일',event:'학교행사',other:'기타'};
 const TYPE_COLORS = {exam:'#7c6af7',hw:'#d4a020',report:'#2a9ab5',present:'#e06060',upload:'#2e9e5a',holiday:'#f76a6a',event:'#62C4DA',other:'#a0a0c0'};
+
+/* ── 반 선택 ── */
+function setClass(c) {
+  selectedClass = c;
+  localStorage.setItem('sjgl_class', c);
+  document.querySelectorAll('.class-chip').forEach((el, i) => el.classList.toggle('active', i === c));
+  // 시간표 패널도 같은 반으로
+  setSlideClass(c || 1);
+}
+function initClassChips() {
+  document.querySelectorAll('.class-chip').forEach((el, i) => el.classList.toggle('active', i === selectedClass));
+  if (selectedClass > 0) setSlideClass(selectedClass);
+}
+
+/* ── 이벤트 탭 (수행평가 / 학사일정) ── */
+let evTab = 'suhaeng';
+const SPECIAL_SUBS = ['공휴일','학사일정','모의고사','수능'];
+function setEvTab(t) {
+  evTab = t;
+  document.getElementById('tabSuhaeng').classList.toggle('active', t==='suhaeng');
+  document.getElementById('tabSchool').classList.toggle('active', t==='school');
+  renderList();
+}
+
+/* ── 시간표 슬라이드 패널 ── */
+const PERIOD_TIMES=['08:40','09:40','10:40','11:40','13:30','14:30','15:30','16:30'];
+const SLIDE_DOWS=['월','화','수','목','금'];
+const SLIDE_HOLIDAYS={'2026-05-25':'부처님오신날대체','2026-06-06':'현충일'};
+
+function padZ(n){return String(n).padStart(2,'0');}
+function toDS2(d){return d.getFullYear()+'-'+padZ(d.getMonth()+1)+'-'+padZ(d.getDate());}
+function getMon(d){const dt=new Date(d);const day=dt.getDay();dt.setDate(dt.getDate()+(day===0?-6:1-day));dt.setHours(0,0,0,0);return dt;}
+
+const SLIDE_TT = {
+  1:{
+    w1:[[{},{sub:'비미M',t:'신세'},{sub:'한사',t:'유형'},{sub:'심SP',t:'PA'},{sub:'전중N',t:'조지'}],[{},{sub:'비영',t:'이덕'},{sub:'사탐',t:'최용'},{sub:'스포',t:'이재'},{sub:'전중',t:'조지'}],[{},{sub:'문학',t:'심혜'},{sub:'대수',t:'송수'},{sub:'생명I',t:'김혜'},{sub:'문학',t:'심혜'}],[{},{sub:'사방',t:'정기'},{sub:'대수',t:'김재'},{sub:'비DM',t:'이덕'},{sub:'데과',t:'최지'}],[{},{sub:'데과',t:'최지'},{sub:'창체',t:'심혜'},{sub:'문학',t:'김미'},{sub:'사탐',t:'최용'}],[{},{sub:'창체',t:'심혜'},{sub:'창체',t:'심혜'},{sub:'대수',t:'송수'},{sub:'생명I',t:'김혜'}],[{},{},{},{sub:'사방',t:'정기'},{sub:'심미P',t:'PA'}],[{},{},{},{},{}]],
+    w2:[[{sub:'생명I',t:'김혜'},{sub:'대수',t:'송수'},{},{sub:'심미P',t:'신세'},{sub:'전중N',t:'조지'}],[{sub:'데과',t:'최지'},{sub:'비영',t:'이덕'},{},{sub:'스포',t:'이재'},{sub:'전중',t:'조지'}],[{sub:'대수',t:'김재'},{sub:'문학',t:'심혜'},{},{sub:'생명I',t:'김혜'},{sub:'문학',t:'심혜'}],[{sub:'한사',t:'유형'},{sub:'사방',t:'정기'},{},{sub:'비DM',t:'이덕'},{sub:'데과',t:'최지'}],[{sub:'심영I',t:'이소'},{sub:'데과',t:'최지'},{},{sub:'문학',t:'김미'},{sub:'사탐',t:'최용'}],[{sub:'사탐',t:'최용'},{sub:'창체',t:'심혜'},{},{sub:'대수',t:'송수'},{sub:'생명I',t:'김혜'}],[{sub:'문학',t:'김미'},{},{},{sub:'사방',t:'정기'},{sub:'심SP',t:'이소'}],[{},{},{},{},{}]]
+  },
+  2:{
+    w1:[[{},{sub:'한사',t:'유형'},{sub:'데과',t:'최지'},{sub:'스포',t:'이재'},{sub:'전일',t:'정선'}],[{},{sub:'문학',t:'김미'},{sub:'공간',t:'조문'},{sub:'데과',t:'최지'},{sub:'전일N',t:'정선'}],[{},{sub:'사방',t:'정기'},{sub:'대수',t:'김재'},{sub:'한사',t:'유형'},{sub:'생명I',t:'김혜'}],[{},{sub:'심미P',t:'신세'},{sub:'비영',t:'이덕'},{sub:'심SP',t:'이소'},{sub:'사방',t:'정기'}],[{},{sub:'생명I',t:'김혜'},{sub:'창체',t:'이덕'},{sub:'대수',t:'송수'},{sub:'공간',t:'조문'}],[{},{sub:'창체',t:'이덕'},{sub:'창체',t:'이덕'},{sub:'비DM',t:'이덕'},{sub:'문학',t:'김미'}],[{},{},{},{sub:'문학',t:'심혜'},{sub:'대수',t:'김재'}],[{},{},{},{},{}]],
+    w2:[[{sub:'비미M',t:'신세'},{sub:'한사',t:'유형'},{},{sub:'스포',t:'이재'},{sub:'전일',t:'정선'}],[{sub:'대수',t:'송수'},{sub:'문학',t:'김미'},{},{sub:'데과',t:'최지'},{sub:'전일N',t:'정선'}],[{sub:'데과',t:'최지'},{sub:'사방',t:'정기'},{},{sub:'한사',t:'유형'},{sub:'생명I',t:'김혜'}],[{sub:'생명I',t:'김혜'},{sub:'심미P',t:'신세'},{},{sub:'심SP',t:'이소'},{sub:'사방',t:'정기'}],[{sub:'문학',t:'심혜'},{sub:'생명I',t:'김혜'},{},{sub:'대수',t:'송수'},{sub:'공간',t:'조문'}],[{sub:'공간',t:'조문'},{sub:'창체',t:'이덕'},{},{sub:'비DM',t:'이덕'},{sub:'문학',t:'김미'}],[{sub:'심영I',t:'이소'},{},{},{sub:'문학',t:'심혜'},{sub:'대수',t:'김재'}],[{},{},{},{},{}]]
+  },
+  3:{
+    w1:[[{},{sub:'비영',t:'이덕'},{sub:'대수',t:'송수'},{sub:'대수',t:'김재'},{sub:'전스',t:'이수'}],[{},{sub:'심영I',t:'이소'},{sub:'경탐',t:'김희'},{sub:'비미M',t:'신세'},{sub:'전스N',t:'아드'}],[{},{sub:'한사',t:'유형'},{sub:'데과',t:'최지'},{sub:'심SP',t:'이소'},{sub:'지구I',t:'문종'}],[{},{sub:'대수',t:'김재'},{sub:'문학',t:'심혜'},{sub:'문학',t:'김미'},{sub:'비DM',t:'이덕'}],[{},{sub:'지구I',t:'문종'},{sub:'창체',t:'이소'},{sub:'한사',t:'유형'},{sub:'경탐',t:'김희'}],[{},{sub:'창체',t:'이소'},{sub:'창체',t:'이소'},{sub:'사방',t:'정기'},{sub:'데과',t:'최지'}],[{},{},{},{sub:'심미P',t:'신세'},{sub:'문학',t:'심혜'}],[{},{},{},{},{}]],
+    w2:[[{sub:'문학',t:'김미'},{sub:'스포',t:'이재'},{},{sub:'대수',t:'김재'},{sub:'전스',t:'이수'}],[{sub:'사방',t:'정기'},{sub:'심영I',t:'이소'},{},{sub:'비미M',t:'신세'},{sub:'전스N',t:'아드'}],[{sub:'스포',t:'이재'},{sub:'한사',t:'유형'},{},{sub:'데과',t:'최지'},{sub:'지구I',t:'문종'}],[{sub:'지구I',t:'문종'},{sub:'대수',t:'김재'},{},{sub:'문학',t:'김미'},{sub:'비DM',t:'이덕'}],[{sub:'대수',t:'송수'},{sub:'지구I',t:'문종'},{},{sub:'한사',t:'유형'},{sub:'경탐',t:'김희'}],[{sub:'경탐',t:'김희'},{sub:'창체',t:'이소'},{},{sub:'사방',t:'정기'},{sub:'심SP',t:'이소'}],[{sub:'데과',t:'최지'},{},{},{sub:'심미P',t:'신세'},{sub:'문학',t:'심혜'}],[{},{},{},{},{}]]
+  },
+  4:{
+    w1:[[{},{sub:'대수',t:'송수'},{sub:'문학',t:'김미'},{sub:'비DM',t:'이덕'},{sub:'데과',t:'최지'}],[{},{sub:'데과',t:'최지'},{sub:'생명I',t:'김혜'},{sub:'문학',t:'심혜'},{sub:'한사',t:'유형'}],[{},{sub:'전중',t:'조지'},{sub:'심영I',t:'이소'},{sub:'사방',t:'정기'},{sub:'사사',t:'정기'}],[{},{sub:'한사',t:'유형'},{sub:'스포',t:'이재'},{sub:'전중N',t:'조지'},{sub:'문학',t:'김미'}],[{},{sub:'사사',t:'정기'},{sub:'창체',t:'조문'},{sub:'대수',t:'김재'},{sub:'생명I',t:'김혜'}],[{},{sub:'창체',t:'조문'},{sub:'창체',t:'조문'},{sub:'심SP',t:'이소'},{sub:'비미M',t:'신세'}],[{},{},{},{sub:'데과',t:'최지'},{sub:'대수',t:'송수'}],[{},{},{},{},{}]],
+    w2:[[{sub:'사방',t:'정기'},{sub:'심영I',t:'이소'},{},{sub:'비DM',t:'이덕'},{sub:'데과',t:'최지'}],[{sub:'대수',t:'김재'},{sub:'데과',t:'최지'},{},{sub:'문학',t:'심혜'},{sub:'한사',t:'유형'}],[{sub:'문학',t:'심혜'},{sub:'전중',t:'조지'},{},{sub:'사방',t:'정기'},{sub:'사사',t:'정기'}],[{sub:'사사',t:'정기'},{sub:'한사',t:'유형'},{},{sub:'전중N',t:'조지'},{sub:'문학',t:'김미'}],[{sub:'비영',t:'이덕'},{sub:'사사',t:'정기'},{},{sub:'대수',t:'김재'},{sub:'생명I',t:'김혜'}],[{sub:'생명I',t:'김혜'},{sub:'창체',t:'조문'},{},{sub:'심SP',t:'이소'},{sub:'비미M',t:'신세'}],[{sub:'심미P',t:'신세'},{},{},{sub:'데과',t:'최지'},{sub:'대수',t:'송수'}],[{},{},{},{},{}]]
+  },
+  5:{
+    w1:[[{},{sub:'문학',t:'심혜'},{sub:'대수',t:'김재'},{sub:'문학',t:'심혜'},{sub:'문학',t:'김미'}],[{},{sub:'비미M',t:'신세'},{sub:'지구I',t:'문종'},{sub:'사방',t:'정기'},{sub:'데과',t:'최지'}],[{},{sub:'전스N',t:'아드'},{sub:'문학',t:'김미'},{sub:'대수',t:'송수'},{sub:'사탐',t:'최용'}],[{},{sub:'데과',t:'최지'},{sub:'심SP',t:'이소'},{sub:'전스',t:'이수'},{sub:'심미P',t:'신세'}],[{},{sub:'사탐',t:'최용'},{sub:'창체',t:'유형'},{sub:'데과',t:'최지'},{sub:'지구I',t:'문종'}],[{},{sub:'창체',t:'유형'},{sub:'창체',t:'유형'},{sub:'스포',t:'이재'},{sub:'대수',t:'김재'}],[{},{},{},{sub:'한사',t:'유형'},{sub:'비DM',t:'이덕'}],[{},{},{},{},{}]],
+    w2:[[{sub:'비영',t:'이덕'},{sub:'문학',t:'심혜'},{},{sub:'문학',t:'심혜'},{sub:'문학',t:'김미'}],[{sub:'한사',t:'유형'},{sub:'비미M',t:'신세'},{},{sub:'사방',t:'정기'},{sub:'데과',t:'최지'}],[{sub:'심영I',t:'이소'},{sub:'전스N',t:'아드'},{},{sub:'대수',t:'송수'},{sub:'사탐',t:'최용'}],[{sub:'사탐',t:'최용'},{sub:'데과',t:'최지'},{},{sub:'전스',t:'이수'},{sub:'심미P',t:'신세'}],[{sub:'사방',t:'정기'},{sub:'사탐',t:'최용'},{},{sub:'데과',t:'최지'},{sub:'지구I',t:'문종'}],[{sub:'지구I',t:'문종'},{sub:'창체',t:'유형'},{},{sub:'스포',t:'이재'},{sub:'대수',t:'김재'}],[{sub:'대수',t:'송수'},{},{},{sub:'한사',t:'유형'},{sub:'비DM',t:'이덕'}],[{},{},{},{},{}]]
+  }
+};
+
+function expandSub(s){
+  if(!s)return '';
+  const map={'비미M':'CRW','비영':'CRW','비DM':'CRW','심SP':'심화영어Ⅰ','심미P':'심화영어Ⅰ','심영I':'심화영어Ⅰ','한사':'한국사회의이해','사탐':'사회탐구방법','사방':'사회탐구방법','데과':'데이터과학','경탐':'경제학개론탐구','공간':'공간정보와공간분석','사사':'사회사상사와비판적사고','지구I':'지구과학','전중':'전공중국어','전중N':'전공중국어','전스':'전공스페인어','전스N':'전공스페인어','전일':'전공일본어','전일N':'전공일본어','창체':'창의적체험활동','스포':'스포츠','생명I':'생명과학'};
+  const k=Object.keys(map).find(k=>s.startsWith(k));
+  return k?map[k]:s;
+}
+
+let slideClass = selectedClass||1;
+let slideWeekStart = getMon(new Date());
+
+function openTimetable(){
+  document.getElementById('ttOverlay').classList.add('open');
+  document.getElementById('ttPanel').classList.add('open');
+  setSlideClass(selectedClass||1);
+}
+function closeTimetable(){
+  document.getElementById('ttOverlay').classList.remove('open');
+  document.getElementById('ttPanel').classList.remove('open');
+}
+function setSlideClass(c){
+  slideClass=c;
+  document.querySelectorAll('.slide-class-tab').forEach((el,i)=>el.classList.toggle('active',i+1===c));
+  renderSlide();
+}
+function slideWeekMove(d){slideWeekStart.setDate(slideWeekStart.getDate()+d*7);renderSlide();}
+function slideGoToday(){slideWeekStart=getMon(new Date());renderSlide();}
+
+function getSlideWK(ws){
+  const ds=toDS2(ws);
+  if(ds>='2026-06-01'&&ds<='2026-06-07')return 'w2';
+  if(ds>='2026-05-25'&&ds<='2026-05-31')return 'w1';
+  return null;
+}
+
+function renderSlide(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const we=new Date(slideWeekStart);we.setDate(we.getDate()+4);
+  document.getElementById('slideWeekTitle').textContent=
+    (slideWeekStart.getMonth()+1)+'월 '+slideWeekStart.getDate()+'일 ~ '+(we.getMonth()+1)+'월 '+we.getDate()+'일';
+  const wk=getSlideWK(slideWeekStart);
+  const ttData=wk&&SLIDE_TT[slideClass]?SLIDE_TT[slideClass][wk]:null;
+  const g=document.getElementById('slideTTGrid');
+  g.innerHTML='<div></div>';
+  // 헤더
+  for(let d=0;d<5;d++){
+    const dt=new Date(slideWeekStart);dt.setDate(dt.getDate()+d);
+    const ds=toDS2(dt);
+    const isToday=dt.getTime()===today.getTime();
+    const isHol=!!SLIDE_HOLIDAYS[ds];
+    g.innerHTML+='<div class="slide-tt-head'+(isToday?' today-col':'')+'">'+SLIDE_DOWS[d]
+      +'<div class="slide-tt-head-date">'+(dt.getMonth()+1)+'/'+(dt.getDate())+'</div></div>';
+  }
+  // 교시
+  for(let p=0;p<8;p++){
+    g.innerHTML+='<div class="slide-period-label">'+(p+1)+'<div class="slide-period-time">'+PERIOD_TIMES[p]+'</div></div>';
+    for(let d=0;d<5;d++){
+      const dt=new Date(slideWeekStart);dt.setDate(dt.getDate()+d);
+      const isToday=dt.getTime()===today.getTime();
+      const ds=toDS2(dt);
+      const isHol=!!SLIDE_HOLIDAYS[ds];
+      if(isHol){g.innerHTML+='<div class="slide-tt-cell'+(isToday?' today-col':'')+'"><div class="slide-cell-empty">휴일</div></div>';continue;}
+      const base=ttData?ttData[p][d]:null;
+      if(base&&base.sub){
+        const fullSub=expandSub(base.sub);
+        const c=subColor(fullSub);
+        g.innerHTML+='<div class="slide-tt-cell'+(isToday?' today-col':'')+'">'
+          +'<div class="slide-cell-sub" style="color:'+c+'">'+fullSub+'</div>'
+          +(base.t?'<div class="slide-cell-teacher">'+base.t+'</div>':'')+'</div>';
+      } else {
+        g.innerHTML+='<div class="slide-tt-cell'+(isToday?' today-col':'')+'"><div class="slide-cell-empty">-</div></div>';
+      }
+    }
+  }
+}
+
+/* ── 반 선택 함수 ── */
+function setClass(c){
+  selectedClass=c;
+  localStorage.setItem('sjgl_class',c);
+  document.querySelectorAll('.class-chip').forEach((el,i)=>el.classList.toggle('active',i===c));
+  slideClass=c||1;
+  renderSlide();
+}
+function initClassChips(){
+  document.querySelectorAll('.class-chip').forEach((el,i)=>el.classList.toggle('active',i===selectedClass));
+}
 
 /* ── 테마 ── */
 function toggleTheme() {
@@ -985,41 +1233,47 @@ function mkDay(d, thisM, ds, evs, dow, isTd) {
 /* ── 이벤트 리스트 렌더 ── */
 function renderList() {
   const el = document.getElementById('eventsList');
+  const SPECIAL = ['공휴일','학사일정','모의고사','수능'];
   const filtered = getFilteredEvents();
   const allForList = [...filtered, ...SCHOOL_EVENTS];
-  if (!allForList.length) {
-    el.innerHTML = '<div class="empty">아직 등록된 일정이 없어요 🎒<br>공지를 붙여넣어 보세요!</div>';
+
+  // 탭에 따라 분리
+  const listItems = evTab === 'suhaeng'
+    ? allForList.filter(e => !SPECIAL.includes(e.subject))
+    : allForList.filter(e => SPECIAL.includes(e.subject));
+
+  if (!listItems.length) {
+    el.innerHTML = '<div class="empty">' + (evTab==='suhaeng' ? '등록된 수행평가가 없어요 🎒<br>공지를 붙여넣어 보세요!' : '학사일정이 없어요') + '</div>';
   } else {
-    const sorted = [...allForList].map((e) => ({e, i: events.indexOf(e)})).sort((a, b) => {
-      const da = (a.e.dates || [a.e.date])[0] || '9999';
-      const db = (b.e.dates || [b.e.date])[0] || '9999';
+    const sorted = [...listItems].map(e => ({e, i: events.indexOf(e)})).sort((a,b)=>{
+      const da=(a.e.dates||[a.e.date])[0]||'9999';
+      const db=(b.e.dates||[b.e.date])[0]||'9999';
       return da.localeCompare(db);
     });
-    const SPECIAL = ['공휴일','학사일정','모의고사','수능'];
-    el.innerHTML = sorted.map(({e, i}) => {
-      const c = subColor(e.subject);
-      const tc = TYPE_COLORS[e.type] || TYPE_COLORS.other;
-      const tl = TYPE_LABELS[e.type] || e.type || '기타';
-      const ds = (e.dates || (e.date ? [e.date] : [])).filter(Boolean);
-      const dsStr = ds.length > 1 ? ds[0] + ' ~ ' + ds[ds.length-1] : (ds[0] || '날짜 미정');
-      const isFixed = SPECIAL.includes(e.subject);
-      return '<div class="ev-item" style="border-left-color:' + c + '">'
-        + '<div class="ev-sub" style="color:' + c + '">' + (e.subject||'기타')
-        + '<span class="type-badge" style="background:' + tc + '22;color:' + tc + ';border:1px solid ' + tc + '44">' + tl + '</span></div>'
-        + '<div class="ev-name">' + (e.name||'') + '</div>'
-        + '<div class="ev-meta"><span>📅 ' + dsStr + '</span>'
-        + (e.note ? '<span>📝 ' + e.note + '</span>' : '') + '</div>'
-        + (isFixed ? '' :
-          '<div class="ev-actions">'
-          + '<button class="edit-ev" onclick="openEdit(' + i + ')" title="수정">✏️</button>'
-          + '<button class="del-ev" onclick="delEv(' + i + ')" title="삭제">✕</button>'
-          + '</div>')
-        + '</div>';
+    const isFixed = e => SPECIAL.includes(e.subject);
+    el.innerHTML = sorted.map(({e,i})=>{
+      const c=subColor(e.subject);
+      const tc=TYPE_COLORS[e.type]||TYPE_COLORS.other;
+      const tl=TYPE_LABELS[e.type]||e.type||'기타';
+      const ds=(e.dates||(e.date?[e.date]:[])).filter(Boolean);
+      const dsStr=ds.length>1?ds[0]+' ~ '+ds[ds.length-1]:(ds[0]||'날짜 미정');
+      return '<div class="ev-item" style="border-left-color:'+c+'">'
+        +'<div class="ev-sub" style="color:'+c+'">'+(e.subject||'기타')
+        +'<span class="type-badge" style="background:'+tc+'22;color:'+tc+';border:1px solid '+tc+'44">'+tl+'</span></div>'
+        +'<div class="ev-name">'+(e.name||'')+'</div>'
+        +'<div class="ev-meta"><span>📅 '+dsStr+'</span>'+(e.note?'<span>📝 '+e.note+'</span>':'')+'</div>'
+        +(isFixed(e)?''
+          :'<div class="ev-actions">'
+          +'<button class="edit-ev" onclick="openEdit('+i+')" title="수정">✏️</button>'
+          +'<button class="del-ev" onclick="delEv('+i+')" title="삭제">✕</button>'
+          +'</div>')
+        +'</div>';
     }).join('');
   }
-  const used = [...new Set([...events,...SCHOOL_EVENTS].map(e => e.subject).filter(Boolean))];
-  document.getElementById('legend').innerHTML = used.map(s =>
-    '<div class="leg"><div class="leg-dot" style="background:' + subColor(s) + '"></div>' + s + '</div>'
+  // 범례
+  const used=[...new Set([...events,...SCHOOL_EVENTS].map(e=>e.subject).filter(Boolean))];
+  document.getElementById('legend').innerHTML=used.map(s=>
+    '<div class="leg"><div class="leg-dot" style="background:'+subColor(s)+'"></div>'+s+'</div>'
   ).join('');
 }
 
@@ -1257,7 +1511,7 @@ document.addEventListener('keydown', e => {
 
 syncTabVisibility();
 renderSubjectChips();
-loadKey(); loadTheme(); renderSubjectChips(); renderCal(); renderList(); loadEvents();
+renderCal(); renderList(); loadKey(); loadTheme(); renderSubjectChips(); initClassChips(); renderSlide();
 </script>
 </body>
 </html>
