@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시간표 - 세종국제고 13기</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0f14;--surface:#16171f;--card:#1c1e2a;--border:#2a2d3e;
+  --accent:#7c6af7;--accent2:#f76a8a;--text:#e8e9f0;--muted:#6b6e87;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Pretendard',sans-serif;min-height:100vh;}
+body.light{--bg:#f0f2f8;--surface:#fff;--card:#fff;--border:#dde1f0;--text:#1a1c2e;--muted:#8890b0;}
+
+header{padding:16px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;}
+.logo{font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+nav a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:6px 12px;
+  border-radius:8px;transition:all .2s;}
+nav a:hover,nav a.active{background:var(--card);color:var(--text);}
+.spacer{flex:1;}
+.theme-btn{background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:5px 12px;color:var(--text);cursor:pointer;font-size:.78rem;font-family:'Pretendard',sans-serif;}
+
+.container{padding:28px 32px;}
+
+/* 주간 네비 */
+.week-nav{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.week-nav h2{font-size:1.1rem;font-weight:700;flex:1;}
+.nav-btn{background:var(--card);border:1px solid var(--border);color:var(--text);
+  width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.nav-btn:hover{background:var(--accent);border-color:var(--accent);}
+.today-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:5px 12px;color:var(--text);font-family:'Pretendard',sans-serif;font-size:.78rem;cursor:pointer;transition:all .2s;}
+.today-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* 시간표 그리드 */
+.tt-wrap{overflow-x:auto;}
+.tt-grid{display:grid;grid-template-columns:48px repeat(5,1fr);gap:4px;min-width:600px;}
+
+.tt-head{background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:8px 4px;text-align:center;font-size:.72rem;font-weight:600;}
+.tt-head.today-col{border-color:var(--accent);color:var(--accent);}
+.tt-head-date{font-size:.65rem;color:var(--muted);font-weight:400;margin-top:2px;}
+
+.period-label{display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;color:var(--muted);font-weight:600;}
+
+.tt-cell{background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:8px 6px;min-height:64px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;position:relative;transition:all .2s;}
+.tt-cell.today-col{border-color:var(--accent)33;}
+.tt-cell.has-change{border-color:var(--accent2);}
+
+.cell-subject{font-size:.76rem;font-weight:600;margin-bottom:2px;}
+.cell-teacher{font-size:.6rem;color:var(--muted);}
+.cell-change{font-size:.58rem;color:var(--accent2);margin-top:2px;}
+.cell-empty{font-size:.6rem;color:var(--border);}
+
+/* 변경사항 배지 */
+.change-badge{position:absolute;top:4px;right:4px;width:6px;height:6px;
+  background:var(--accent2);border-radius:50%;}
+
+/* 범례 */
+.legend-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--muted);}
+.leg-dot{width:8px;height:8px;border-radius:50%;}
+
+/* 이번주 변경사항 카드 */
+.changes-section{margin-top:28px;}
+.changes-title{font-size:.78rem;font-weight:700;color:var(--muted);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;}
+.change-card{background:var(--card);border:1px solid var(--accent2)44;
+  border-left:3px solid var(--accent2);border-radius:10px;
+  padding:10px 14px;margin-bottom:8px;}
+.change-card-date{font-size:.68rem;color:var(--muted);margin-bottom:3px;}
+.change-card-content{font-size:.84rem;font-weight:500;}
+.change-card-note{font-size:.7rem;color:var(--muted);margin-top:3px;}
+.no-changes{text-align:center;padding:24px;color:var(--muted);font-size:.8rem;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">세종국제고 13기</div>
+  <nav>
+    <a href="index.html">📅 캘린더</a>
+    <a href="timetable.html" class="active">🕐 시간표</a>
+    <a href="admin.html">⚙️ 관리</a>
+  </nav>
+  <div class="spacer"></div>
+  <button class="theme-btn" onclick="toggleTheme()">🌙 다크</button>
+</header>
+
+<div class="container">
+  <div class="week-nav">
+    <button class="nav-btn" id="prevWeek">&#8249;</button>
+    <h2 id="weekTitle"></h2>
+    <button class="nav-btn" id="nextWeek">&#8250;</button>
+    <button class="today-btn" onclick="goToday()">오늘</button>
+  </div>
+
+  <div class="tt-wrap">
+    <div class="tt-grid" id="ttGrid"></div>
+  </div>
+
+  <div class="legend-wrap" id="legend"></div>
+
+  <div class="changes-section">
+    <div class="changes-title">📌 이번 주 변경사항</div>
+    <div id="changesList"></div>
+  </div>
+</div>
+
+<script>
+const SUPA_URL = 'https://tktljersooomreoxsqnj.supabase.co';
+const SUPA_KEY = 'sb_publishable_LxGl1b5r5yAzjtumJ69pFQ_buSIFXHK';
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+const DOWS = ['월','화','수','목','금'];
+const PERIODS = 7;
+const COLORS = {
+  '문학':'#e86060','대수':'#62C4DA','심화영어Ⅰ':'#7be8a0','심화영어I':'#7be8a0',
+  'CRW':'#FFDE96','생명과학':'#a0e878','한국사회의이해':'#FA855A',
+  '사회탐구방법':'#f7b87a','데이터과학':'#b08af7',
+  '일본어':'#f76a8a','중국어':'#f0a060','스페인어':'#f7d060',
+  '경제학개론탐구':'#60c8a0','공간정보와공간분석':'#60a8e0','사회학탐구':'#e0608a',
+  '자습':'#555577','점심':'#888','기타':'#a0a0c0'
+};
+function subColor(s){ const k=Object.keys(COLORS).find(k=>s&&s.includes(k)); return k?COLORS[k]:COLORS['기타']; }
+function pad(n){return String(n).padStart(2,'0');}
+function toDateStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+
+let timetable = []; // [{dow,period,subject,teacher}]
+let changes = [];   // [{date,period,subject,note}]
+let weekStart = getMonday(new Date());
+
+function getMonday(d){
+  const dt=new Date(d);
+  const day=dt.getDay();
+  const diff=day===0?-6:1-day;
+  dt.setDate(dt.getDate()+diff);
+  dt.setHours(0,0,0,0);
+  return dt;
+}
+
+async function loadAll(){
+  const [ttRes, chRes] = await Promise.all([
+    sb.from('timetable').select('*').order('dow').order('period'),
+    sb.from('weekly_changes').select('*').order('date').order('period')
+  ]);
+  if (!ttRes.error) timetable = ttRes.data || [];
+  if (!chRes.error) changes = chRes.data || [];
+  render();
+}
+
+function render(){
+  renderWeekTitle();
+  renderGrid();
+  renderChanges();
+  renderLegend();
+}
+
+function renderWeekTitle(){
+  const we = new Date(weekStart); we.setDate(we.getDate()+4);
+  document.getElementById('weekTitle').textContent =
+    weekStart.getFullYear()+'년 '+(weekStart.getMonth()+1)+'월 '+weekStart.getDate()+'일'
+    +' ~ '+(we.getMonth()+1)+'월 '+we.getDate()+'일';
+}
+
+function renderGrid(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const g = document.getElementById('ttGrid');
+  g.innerHTML = '';
+
+  // 교시 라벨 빈칸
+  g.innerHTML += '<div></div>';
+
+  // 요일 헤더
+  for(let d=0;d<5;d++){
+    const dt = new Date(weekStart); dt.setDate(dt.getDate()+d);
+    const isToday = dt.getTime()===today.getTime();
+    g.innerHTML += '<div class="tt-head'+(isToday?' today-col':'')+'">'+DOWS[d]
+      +'<div class="tt-head-date">'+(dt.getMonth()+1)+'/'+(dt.getDate())+'</div></div>';
+  }
+
+  // 교시별 행
+  for(let p=1;p<=PERIODS;p++){
+    g.innerHTML += '<div class="period-label">'+p+'</div>';
+    for(let d=0;d<5;d++){
+      const dt = new Date(weekStart); dt.setDate(dt.getDate()+d);
+      const ds = toDateStr(dt);
+      const isToday = dt.getTime()===today.getTime();
+
+      // 변경사항 우선
+      const change = changes.find(c=>c.date===ds && c.period===p);
+      const base = timetable.find(t=>t.dow===d && t.period===p);
+
+      let html = '';
+      if(change){
+        const c=subColor(change.subject);
+        html = '<div class="tt-cell'+(isToday?' today-col':'')+' has-change">'
+          +'<div class="change-badge"></div>'
+          +'<div class="cell-subject" style="color:'+c+'">'+change.subject+'</div>'
+          +(change.note?'<div class="cell-change">'+change.note+'</div>':'')
+          +'</div>';
+      } else if(base){
+        const c=subColor(base.subject);
+        html = '<div class="tt-cell'+(isToday?' today-col':'')+'">'
+          +'<div class="cell-subject" style="color:'+c+'">'+base.subject+'</div>'
+          +(base.teacher?'<div class="cell-teacher">'+base.teacher+'</div>':'')
+          +'</div>';
+      } else {
+        html = '<div class="tt-cell'+(isToday?' today-col':'')+'"><div class="cell-empty">-</div></div>';
+      }
+      g.innerHTML += html;
+    }
+  }
+}
+
+function renderChanges(){
+  const we = new Date(weekStart); we.setDate(we.getDate()+4);
+  const ws = toDateStr(weekStart), wes = toDateStr(we);
+  const thisWeek = changes.filter(c=>c.date>=ws && c.date<=wes);
+  const el = document.getElementById('changesList');
+  if(!thisWeek.length){
+    el.innerHTML = '<div class="no-changes">이번 주 변경사항이 없어요 ✅</div>';
+    return;
+  }
+  el.innerHTML = thisWeek.map(c=>{
+    const dt = new Date(c.date+'T00:00:00');
+    const dow = ['일','월','화','수','목','금','토'][dt.getDay()];
+    return '<div class="change-card">'
+      +'<div class="change-card-date">'+c.date+' ('+dow+') '+c.period+'교시</div>'
+      +'<div class="change-card-content">'+c.subject+'</div>'
+      +(c.note?'<div class="change-card-note">'+c.note+'</div>':'')
+      +'</div>';
+  }).join('');
+}
+
+function renderLegend(){
+  const used=[...new Set([...timetable,...changes].map(e=>e.subject).filter(Boolean))];
+  document.getElementById('legend').innerHTML = used.map(s=>
+    '<div class="leg-item"><div class="leg-dot" style="background:'+subColor(s)+'"></div>'+s+'</div>'
+  ).join('');
+}
+
+document.getElementById('prevWeek').onclick=()=>{weekStart.setDate(weekStart.getDate()-7);render();};
+document.getElementById('nextWeek').onclick=()=>{weekStart.setDate(weekStart.getDate()+7);render();};
+function goToday(){weekStart=getMonday(new Date());render();}
+
+function toggleTheme(){
+  const l=document.body.classList.toggle('light');
+  document.querySelector('.theme-btn').textContent=l?'☀️ 라이트':'🌙 다크';
+}
+
+loadAll();
+</script>
+</body>
+</html>
